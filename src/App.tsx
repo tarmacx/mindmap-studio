@@ -2709,19 +2709,39 @@ export function App() {
           <div>{t("about.licenseBook")}</div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: 13 }}>
-          <a href="/user-guide.html" target="_blank" rel="noopener noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}user-guide.html`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("about.userGuide")}
           </a>
-          <a href="/Thinking-in-Maps.pdf" target="_blank" rel="noopener noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}Thinking-in-Maps.pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("app.bookPdf")}
           </a>
-          <a href="/Thinking-in-Maps.epub" target="_blank" rel="noopener noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}Thinking-in-Maps.epub`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("app.bookEpub")}
           </a>
-          <a href="/notices.html" target="_blank" rel="noopener noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}notices.html`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("about.thirdParty")}
           </a>
-          <a href="/dashboard.html" target="_blank" rel="noopener noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}dashboard.html`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t("about.dashboard")}
           </a>
           <a

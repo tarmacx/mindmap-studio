@@ -91,7 +91,7 @@ function userGuideShell(body: string): string {
 <body>
 <main>
 <header class="page-header">
-<a href="/" class="back">← Back to MindMap Studio</a>
+<a href="./" class="back">← Back to MindMap Studio</a>
 <span class="brand">MindMap Studio</span>
 </header>
 ${body}

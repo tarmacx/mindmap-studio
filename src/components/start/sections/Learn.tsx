@@ -97,7 +97,7 @@ export function Learn() {
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
           <a
             className="st-link"
-            href="/Thinking-in-Maps.pdf"
+            href={`${import.meta.env.BASE_URL}Thinking-in-Maps.pdf`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -105,7 +105,7 @@ export function Learn() {
           </a>
           <a
             className="st-link"
-            href="/Thinking-in-Maps.epub"
+            href={`${import.meta.env.BASE_URL}Thinking-in-Maps.epub`}
             target="_blank"
             rel="noopener noreferrer"
           >

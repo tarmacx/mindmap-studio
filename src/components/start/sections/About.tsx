@@ -6,34 +6,34 @@ import { InstallButton } from "../../InstallButton";
 // links — mirrors the editor's ⓘ About so the Start screen exposes the same downloads.
 
 // `label` is a getter: a plain `label: t("…")` here resolves ONCE at import and never follows a later
-// `setLocale`. `href` (the link target, also the React key) stays a plain literal.
+// `setLocale`. Local links follow the app's Vite base path.
 const LINKS: { href: string; label: string }[] = [
   {
-    href: "/user-guide.html",
+    href: `${import.meta.env.BASE_URL}user-guide.html`,
     get label() {
       return t("about.userGuide");
     },
   },
   {
-    href: "/Thinking-in-Maps.pdf",
+    href: `${import.meta.env.BASE_URL}Thinking-in-Maps.pdf`,
     get label() {
       return t("start.bookThinkingInMapsPdf");
     },
   },
   {
-    href: "/Thinking-in-Maps.epub",
+    href: `${import.meta.env.BASE_URL}Thinking-in-Maps.epub`,
     get label() {
       return t("start.bookThinkingInMapsEpub");
     },
   },
   {
-    href: "/notices.html",
+    href: `${import.meta.env.BASE_URL}notices.html`,
     get label() {
       return t("about.thirdParty");
     },
   },
   {
-    href: "/dashboard.html",
+    href: `${import.meta.env.BASE_URL}dashboard.html`,
     get label() {
       return t("about.dashboard");
     },
