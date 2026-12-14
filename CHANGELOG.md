@@ -5,6 +5,10 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Show the notes icon after the topic title in the outline so titles at the same depth align.
+
 ### Changed
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
   `minimatch` overridden to `^11.0.10` in `pnpm-workspace.yaml` (GHSA-3924-r96c-gp9w, low, via
