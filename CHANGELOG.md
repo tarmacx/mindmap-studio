@@ -9,6 +9,7 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 
 - Help pages and book downloads resolve under the app's base path on GitHub Pages project sites.
 - Keep the map card actions menu within the viewport so all actions are reachable in the library grid (#190).
+- Show the notes icon after the topic title in the outline so titles at the same depth align.
 
 ### Changed
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
