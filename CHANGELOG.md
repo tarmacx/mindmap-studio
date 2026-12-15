@@ -5,6 +5,10 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Board → **Group by → Priority** now uses each topic's task priority, falling back to its 1️⃣–9️⃣ marker. Previously it read only the marker, so topics prioritized in the app or imported from MindManager all landed in **None**. Columns read **1 (High)** / **2 (Med)** / **3 (Low)** / **No priority**, plus 4–9 when used. Dragging a card sets the priority and keeps any priority marker in step, in one undoable edit.
+
 ### Changed
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
   `minimatch` overridden to `^11.0.10` in `pnpm-workspace.yaml` (GHSA-3924-r96c-gp9w, low, via
