@@ -10,6 +10,7 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 - Help pages and book downloads resolve under the app's base path on GitHub Pages project sites.
 - Keep the map card actions menu within the viewport so all actions are reachable in the library grid (#190).
 - Show the notes icon after the topic title in the outline so titles at the same depth align.
+- Board → **Group by → Priority** now uses each topic's task priority, falling back to its 1️⃣–9️⃣ marker. Previously it read only the marker, so topics prioritized in the app or imported from MindManager all landed in **None**. Columns read **1 (High)** / **2 (Med)** / **3 (Low)** / **No priority**, plus 4–9 when used. Dragging a card sets the priority and keeps any priority marker in step, in one undoable edit.
 
 ### Changed
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
