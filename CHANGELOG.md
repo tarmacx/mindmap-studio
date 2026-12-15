@@ -8,6 +8,7 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 ### Fixed
 
 - Keep the map card actions menu within the viewport so all actions are reachable in the library grid (#190).
+- Board: dragging a multi-tagged topic's card now replaces the tag of the column it was dragged from. Previously it replaced the topic's first tag. Dropping a card back on its own column no longer changes anything (on the schedule board it used to re-date the task).
 
 ### Changed
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
