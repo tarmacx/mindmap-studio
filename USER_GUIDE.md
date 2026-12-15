@@ -526,7 +526,8 @@ and **No priority**, plus a column for each of levels 4–9 that a topic uses. E
 rolled-up [progress](#topic-info-panel) and [due date](#topic-info-panel) (red when overdue). The
 board writes back: **drag a card to another column** to re-tag, re-prioritize, re-mark, or
 re-schedule that topic on the map. Moving a card between priority columns also updates its 1️⃣–9️⃣
-marker if it has one. **Click a card** to jump to it on
+marker if it has one. A topic with several tags has a card in each tag's column, and dragging one
+replaces only that column's tag. **Click a card** to jump to it on
 the canvas. Tag your topics (in the **ℹ Info** panel) to give the tag board its columns.
 
 ### Conditional formatting
