@@ -8,6 +8,7 @@ import {
   useNodesInitialized,
   useNodesState,
   useReactFlow,
+  useStoreApi,
 } from "@xyflow/react";
 import {
   type CSSProperties,
@@ -32,7 +33,7 @@ import { parseOutline } from "../io/pasteOutline";
 import { hasFormatting, richToPlain, sanitizeRich } from "../io/richText";
 import { isDangerousUrl } from "../io/urlSafety";
 import type { Boundary, CanvasShape, MapNode, MindMapDoc, Summary } from "../model/types";
-import { PRIORITY_LEVELS, cyclePriority, priorityLabel } from "../priority";
+import { PRIORITY_LEVELS, cyclePriority, nodePriority, priorityLabel } from "../priority";
 import { cycleTaskProgress, nextProgressLevel } from "../progress";
 import { isStandalonePwa } from "../pwa/standalone";
 import { setSavedViews } from "../savedViews";
@@ -74,6 +75,7 @@ import { type BraceGroup, computeBraces } from "./flow/brace";
 import { buildFlowState } from "./flow/buildFlowState";
 import { resolveDropTarget } from "./flow/dropTarget";
 import { EditingContext } from "./flow/editing";
+import { EXPORT_TOPIC_ATTR, singleLineLabel } from "./flow/exportMeasure";
 import { type NodeRect, buildFlowSvg } from "./flow/exportSvg";
 import { nodeAtPoint } from "./flow/floating";
 import {
@@ -163,6 +165,7 @@ import {
   setFontFamily,
   setFontScale,
   setFreeform,
+  setGroupMarker,
   setHyperlink,
   setIcons,
   setImage,
@@ -179,7 +182,6 @@ import {
   setNote,
   setNumberStyle,
   setPriority,
-  setPriorityAndIcon,
   setProgress,
   setRollup,
   setRules,
@@ -203,7 +205,7 @@ import {
   viewDoc,
 } from "./flow/ops";
 import type { NodeSizes } from "./flow/ops";
-import { project } from "./flow/project";
+import { type SideHint, project, recordSides, withSideHint } from "./flow/project";
 import {
   type OverlaySelect,
   resolveSelectedEdge,
@@ -459,6 +461,7 @@ function FlowInner({
     zoomIn,
     zoomOut,
   } = useReactFlow();
+  const flowStore = useStoreApi();
   const initialized = useNodesInitialized();
 
   // Refs so the stable callbacks below always read the latest values.
@@ -522,6 +525,9 @@ function FlowInner({
   // Layout-transition tween bookkeeping (#16): the in-flight rAF id + the loop's start timestamp.
   const layoutRaf = useRef<number | null>(null);
   const layoutStart = useRef<number | null>(null);
+  // The side each main branch was last drawn on (#184): fed back into every render so an edit doesn't
+  // re-balance existing branches across the root. Session-only by design; see withSideHint.
+  const sideHintRef = useRef<SideHint>(new Map());
   // Cancel a running tween if the canvas unmounts mid-animation.
   useEffect(
     () => () => {
@@ -554,8 +560,9 @@ function FlowInner({
       const kind = newDoc.meta?.freeform ? "freeform" : directionRef.current;
       // The whole model→canvas transform (project → layout → attachSide/attachBow → selection/dimming
       // flags) is the pure, unit-tested buildFlowState(); sync() only owns the React side effects.
+      // Existing main branches keep the side they were last drawn on (#184); only new ones are balanced.
       const { nodes, edges } = buildFlowState({
-        doc: view,
+        doc: withSideHint(view, sideHintRef.current),
         palette: paletteRef.current,
         numbered: numberedRef.current,
         kind,
@@ -566,6 +573,7 @@ function FlowInner({
         hideUnmatched: hideUnmatchedRef.current,
         highlightIds: highlightIdsRef.current,
       });
+      sideHintRef.current = recordSides(sideHintRef.current, view, nodes);
       // Edges follow the live node positions, so set them once up front; the nodes either snap or tween.
       setEdges(edges);
       const from = animate ? new Map(getNodes().map((n) => [n.id, n.position])) : null;
@@ -762,6 +770,19 @@ function FlowInner({
       }
     },
     [sync, fireSelect, selectOnly, reportHistory],
+  );
+  // Set / clear a main branch's pinned side. Back to Auto forgets where it was last drawn, so it is
+  // balanced against the others rather than staying where the pin held it.
+  const applySide = useCallback(
+    (id: string, side: "left" | "right" | undefined) => {
+      if (!side) {
+        const next = new Map(sideHintRef.current);
+        next.delete(id);
+        sideHintRef.current = next;
+      }
+      apply(setNodeSide(docRef.current, id, side));
+    },
+    [apply],
   );
 
   // Enter inline edit for a node; `seed` is the character to start typing with (type-to-edit),
@@ -1125,7 +1146,7 @@ function FlowInner({
         const n = findNode(docRef.current, id);
         if (n)
           apply(
-            setPriority(docRef.current, id, cyclePriority(n.task?.priority)),
+            setPriority(docRef.current, id, cyclePriority(nodePriority(n))),
             false,
             false,
             `priority:${id}`,
@@ -1915,7 +1936,7 @@ function FlowInner({
       // Author a clean native-text SVG straight from the model + the live node rects
       // (position + measured size). Flows through useMapExports.cleanSvg() to drive
       // png/svg/html/pdf — and, unlike the old export, carries arrow + boundary labels.
-      exportSvg: (rootId?: string) => {
+      exportSvg: (rootId?: string, transparent?: boolean) => {
         // Scoped ("Export this branch", B4): render a subtree doc rooted at `rootId`, keeping the live
         // node positions (subtreeExportDoc preserves ids) filtered to that subtree so the branch renders
         // exactly as on canvas, framed to its own bounds. No rootId → the whole map (unchanged).
@@ -1924,9 +1945,20 @@ function FlowInner({
           : docRef.current;
         const keep = rootId ? new Set(subtreeIds(exportDoc.root)) : null;
         const rects = new Map<string, NodeRect>();
+        // Labels the browser laid out on one line stay on one line in the export (#187).
+        const labels = new Map<string, Element>();
+        for (const node of flowStore.getState().domNode?.querySelectorAll(".react-flow__node") ??
+          []) {
+          const id = node.getAttribute("data-id");
+          const label = node.querySelector(`[${EXPORT_TOPIC_ATTR}]`);
+          if (id && label) labels.set(id, label);
+        }
+        const range = document.createRange();
         for (const n of getNodes()) {
           if (keep && !keep.has(n.id)) continue;
+          const label = labels.get(n.id);
           rects.set(n.id, {
+            singleLineText: label ? singleLineLabel(label, range) : undefined,
             x: n.position.x,
             y: n.position.y,
             w: n.measured?.width ?? 0,
@@ -1935,7 +1967,8 @@ function FlowInner({
         }
         const cssVar = (themeRef.current ?? mindManagerTheme).cssVar;
         const svg = buildFlowSvg(
-          exportDoc,
+          // Same sides as the canvas, so connectors leave each branch on the side it's drawn on.
+          withSideHint(exportDoc, sideHintRef.current),
           rects,
           paletteRef.current,
           cssVar,
@@ -1943,6 +1976,7 @@ function FlowInner({
           todayISO(),
           directionRef.current === "brace" ? computeBraces(exportDoc) : undefined,
           exportDoc.meta?.freeform ? "freeform" : directionRef.current,
+          transparent,
         );
         return new Blob([svg], { type: "image/svg+xml" });
       },
@@ -1990,8 +2024,15 @@ function FlowInner({
       },
       setAllExpanded: (expanded) => apply(setAllExpanded(docRef.current, expanded), false, true),
       setExpandedToLevel: (level) => apply(setExpandedToLevel(docRef.current, level)),
-      setNodeSide: (id, side) => apply(setNodeSide(docRef.current, id, side)),
-      balanceMap: () => apply(balanceMap(docRef.current)),
+      setNodeSide: (id, side) => applySide(id, side),
+      // Forget where branches were last drawn, so every unpinned branch is balanced afresh — also when
+      // nothing was pinned (balanceMap then leaves the doc as is, so re-sync explicitly).
+      balanceMap: () => {
+        sideHintRef.current = new Map();
+        const result = balanceMap(docRef.current);
+        if (result.doc !== docRef.current) apply(result);
+        else sync(docRef.current, undefined, true);
+      },
       setFreeform: (on) => {
         if (on) {
           // Seed each node's pos from where it currently sits, so the switch is seamless.
@@ -2122,7 +2163,7 @@ function FlowInner({
       },
       setNodePriority: (id, priority) => {
         if (!findAnyNode(docRef.current, id)) return false;
-        apply(setPriorityAndIcon(docRef.current, id, priority));
+        apply(setPriority(docRef.current, id, priority));
         return true;
       },
       setNodeDue: (id, due) => {
@@ -2136,8 +2177,11 @@ function FlowInner({
         withSelectedAll((doc, id) => setProgress(doc, id, progress)),
       setSelectedDue: (due) => withSelectedAll((doc, id) => setDue(doc, id, due)),
       setSelectedStart: (start) => withSelectedAll((doc, id) => setStart(doc, id, start)),
+      // Keeps a 1️⃣–9️⃣ marker in step with the new level, as the Board does (setPriority).
       setSelectedPriority: (priority) =>
         withSelectedAll((doc, id) => setPriority(doc, id, priority)),
+      setSelectedGroupMarker: (group, marker) =>
+        withSelectedAll((doc, id) => setGroupMarker(doc, id, group, marker)),
       shiftDates: (days, scope) => {
         // "map" → whole map (root scope); "branch" → the selected node's subtree (needs a selection).
         const scopeId =
@@ -2224,6 +2268,9 @@ function FlowInner({
     }),
     [
       fitView,
+      applySide,
+      flowStore,
+      sync,
       getNodes,
       getViewport,
       setViewport,
@@ -2574,7 +2621,10 @@ function FlowInner({
               doc={renderDoc}
               onToggleCollapse={(id) => apply(toggleCollapse(docRef.current, id))}
               onOpenNote={editingApi.openNote}
-              onCyclePriority={editingApi.cyclePriority}
+              onSetPriority={(id, p) => apply(setPriority(docRef.current, id, p))}
+              onSetGroupMarker={(id, group, marker) =>
+                apply(setGroupMarker(docRef.current, id, group, marker))
+              }
               onStartLink={(id) => {
                 setLinkingFrom(id);
                 onHintRef.current?.(t("canvas.hint.linkingPointer"));
@@ -2854,7 +2904,7 @@ function FlowInner({
                 // Live marker/priority state so the quick-setters reflect the node (and toggle off).
                 const node = findAnyNode(docRef.current, id);
                 const activeMarkers = node?.icons ?? [];
-                const curPriority = node?.task?.priority;
+                const curPriority = node ? nodePriority(node) : undefined;
                 return (
                   <>
                     {items.map(([label, fn, danger]) => (
@@ -3007,13 +3057,7 @@ function FlowInner({
                           defaultValue={findNode(docRef.current, menu.id)?.side ?? ""}
                           onChange={(e) => {
                             const v = e.target.value;
-                            apply(
-                              setNodeSide(
-                                docRef.current,
-                                menu.id,
-                                v === "left" || v === "right" ? v : undefined,
-                              ),
-                            );
+                            applySide(menu.id, v === "left" || v === "right" ? v : undefined);
                             setMenu(null);
                           }}
                           style={{ width: "100%", marginTop: 4 }}

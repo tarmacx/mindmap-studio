@@ -95,7 +95,7 @@ export interface SelectedOverlay {
 export interface MindMapHandle {
   /** Render the map to a portable SVG. With `rootId` set, scope the render to that node's subtree
    *  ("Export this branch", B4) — the branch framed to its own bounds at its live canvas positions. */
-  exportSvg: (rootId?: string) => Blob | null;
+  exportSvg: (rootId?: string, transparent?: boolean) => Blob | null;
   focusNode: (id: string) => void;
   /** Animate the camera to frame a node's whole subtree (zoom + pan) — the cinematic walk's framing. */
   frameBranch: (id: string, opts?: { duration?: number; padding?: number }) => void;
@@ -267,6 +267,9 @@ export interface MindMapHandle {
   setSelectedStart: (start: string) => boolean;
   /** Set the selected node's task priority (1=High..3=Low), or clear with undefined; false if none. */
   setSelectedPriority: (priority: number | undefined) => boolean;
+  /** Set (or clear, with undefined) the selection's marker in one single-select group (Status / Mood /
+   *  Vote) — the category pickers. Every selected topic, one undo step; false with no selection. */
+  setSelectedGroupMarker: (group: string, marker: string | undefined) => boolean;
   /** "Move project" — shift every task start/due date by `days` (±), preserving relative offsets.
    *  `scope: "branch"` limits it to the selected node's subtree; "map" reschedules the whole map.
    *  Returns false when the scope has no dated tasks (or "branch" with nothing selected). One undo. */

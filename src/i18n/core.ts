@@ -658,6 +658,14 @@ export const CORE_EN = {
     one: "Restored {n} map from backup.",
     other: "Restored {n} maps from backup.",
   },
+  "hint.restoredMapsKeptNewer": {
+    one: "Kept {n} map from your library: it is newer than the backup copy.",
+    other: "Kept {n} maps from your library: they are newer than the backup copies.",
+  },
+  "hint.nothingNewerRestored":
+    "Nothing restored: every map in the backup is older than your library copy.",
+  "hint.saveFailedStay":
+    "Couldn’t save this map to your library, so it stays open. Download a .mmst to keep your edits.",
   // `{failed}` is interpolated INSIDE the sentence, before the full stop, exactly like
   // `hint.rollupsRefreshed`/`hint.rollupsMissing` three entries below. Concatenating the suffix onto
   // the OUTSIDE instead (which is what this pair did until 2026-07-28) forces a choice between a
@@ -803,7 +811,11 @@ export const CORE_EN = {
   "panel.addATagTo": "Add a tag to all, press Enter",
   "panel.addATagToAll": "Add a tag to all selected",
   "panel.dates": "Dates",
-  "panel.clearPriority": "Clear priority",
+  "panel.categories": "Categories",
+  "panel.categoryFewer": "Fewer",
+  "panel.categoryClear": "Clear {category}",
+  "panel.categorySet": "{category}: {name}",
+  "panel.categoryOnSome": "{name} is on some selected topics — click to set it on all",
   "panel.attachments": "Attachments",
   "panel.removeAttachment": "Remove attachment",
   "panel.links": "Links",
@@ -1288,6 +1300,8 @@ export const CORE_EN = {
   "app.meetingAgenda": "Meeting agenda",
   "app.actionItems": "Action items",
   "app.nextSteps": "Next steps",
+  "app.importedSavedToLibrary":
+    "Imported — saved to your library. You can't save back to this format; use “Save as…” to keep it as a .mmst file.",
   "hint.importedUseSaveAs": "Imported {name} — use “Save as…” to keep it as a .mmst file.",
   "dialog.fileChanged.body":
     "“{name}” was modified since you opened it (edited elsewhere, or synced). Overwrite it with this version? Your map stays in the library either way.",

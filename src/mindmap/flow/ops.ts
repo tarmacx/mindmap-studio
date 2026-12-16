@@ -1,5 +1,5 @@
 import { compareText } from "../../i18n/registry";
-import { toggleMarkerInList } from "../../icons";
+import { markerGroupOf, toggleMarkerInList } from "../../icons";
 import { isDangerousUrl } from "../../io/urlSafety";
 import type {
   BackdropKind,
@@ -941,6 +941,33 @@ export function setIcons(doc: MindMapDoc, id: string, icons: string[]): OpResult
   return { doc: next };
 }
 
+/** Set a node's marker in one single-select group (Status / Mood / Vote …) to `marker`, or clear the
+ *  group with undefined: any other member of the group is dropped, markers outside it are kept. The
+ *  category pickers' write: unlike toggleIcon, picking the value a node already has keeps it, so the
+ *  same click means the same thing on one topic or many. No-op (same doc) when nothing changes. */
+export function setGroupMarker(
+  doc: MindMapDoc,
+  id: string,
+  group: string,
+  markerOrEmpty: string | undefined,
+): OpResult {
+  const node = findAnyNode(doc, id);
+  if (!node) return { doc };
+  const marker = markerOrEmpty || undefined; // "" clears, like undefined
+  if (marker !== undefined && markerGroupOf(marker) !== group) return { doc };
+  const own = node.icons ?? [];
+  const kept = own.filter((m) => markerGroupOf(m) !== group);
+  // Keep the marker's slot when one is swapped for another, so the topic's marker row doesn't shuffle.
+  const at = own.findIndex((m) => markerGroupOf(m) === group);
+  const placed = !marker
+    ? kept
+    : at >= 0
+      ? [...kept.slice(0, at), marker, ...kept.slice(at)]
+      : [...kept, marker];
+  if (placed.length === own.length && placed.every((m, i) => m === own[i])) return { doc };
+  return setIcons(doc, id, placed);
+}
+
 /** Rename a tag everywhere it appears (central tree + floating topics). Renaming to a name a node
  *  ALREADY carries merges the two (deduped) — that's how the tag manager merges tags. A blank target
  *  or a rename-to-self is a no-op; the same doc is returned when nothing carried the tag. */
@@ -1013,23 +1040,18 @@ export function setStart(doc: MindMapDoc, id: string, start: string | undefined)
   return patchTask(doc, id, { start: start || undefined });
 }
 
-/** Set a node's task priority (1 = High .. 3 = Low), or clear it with undefined. */
+/** Set / clear a node's task priority (1 = High .. 9 = Low) AND keep its 1️⃣–9️⃣ marker (if it has one)
+ *  at the same level, in one op so one Undo reverts both. Every priority write goes through here: a
+ *  topic can carry priority either way (`nodePriority` reads both; XMind imports have only the marker),
+ *  so writing only `task.priority` would leave a stale marker that still wins when cleared, and the XMind
+ *  exporter writes only the marker. */
 export function setPriority(doc: MindMapDoc, id: string, priority: number | undefined): OpResult {
-  return patchTask(doc, id, { priority });
-}
-
-/** Set / clear a node's task priority AND keep its 1️⃣–9️⃣ marker (if it has one) at the same level,
- *  in one op so one Undo reverts both. The Board's priority drop: it reads either form, so writing only
- *  `task.priority` would leave a stale marker behind (and the XMind exporter writes only the marker). */
-export function setPriorityAndIcon(
-  doc: MindMapDoc,
-  id: string,
-  priority: number | undefined,
-): OpResult {
   const result = patchTask(doc, id, { priority });
+  // Only edit a fresh clone in place: if patchTask ever hands back the caller's doc (today: unknown
+  // id), mutating it would break purity.
+  if (result.doc === doc) return result;
   const node = findAnyNode(result.doc, id);
-  if (result.doc === doc || !node) return result;
-  // `result.doc` is patchTask's fresh clone, so editing it in place stays pure for the caller.
+  if (!node) return result;
   const icons = withPriorityIcon(node.icons ?? [], priority);
   node.icons = icons.length > 0 ? icons : undefined;
   return result;
@@ -1596,18 +1618,20 @@ export function replaceTopics(
     return { doc, count: -1 };
   }
   const re = () => new RegExp(pattern, flags);
+  // A literal replacement must stay literal: String.replace would read "$&" / "$$" in it.
+  const repl: string | (() => string) = scope.regex ? replacement : () => replacement;
   const next = structuredClone(doc);
   let count = 0;
   const walk = (n: MapNode) => {
     if (inTopics) {
-      const replaced = n.topic.replace(re(), replacement);
+      const replaced = n.topic.replace(re(), repl as string);
       if (replaced !== n.topic) {
         n.topic = replaced;
         count += 1;
       }
     }
     if (inNotes && n.note) {
-      const replaced = n.note.replace(re(), replacement);
+      const replaced = n.note.replace(re(), repl as string);
       if (replaced !== n.note) {
         n.note = replaced;
         count += 1;

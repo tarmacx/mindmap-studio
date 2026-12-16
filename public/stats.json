@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-15T15:19:45.012Z",
-  "commit": "35b3fd7",
+  "generatedAt": "2026-12-16T05:36:55.198Z",
+  "commit": "4c45d64",
   "headline": {
-    "linesTsJs": 86656,
-    "tests": 2306,
-    "lineCoveragePct": 86.32,
-    "commits": 1261,
-    "ageDays": 186,
-    "trackedFiles": 548,
+    "linesTsJs": 88313,
+    "tests": 2372,
+    "lineCoveragePct": 86.53,
+    "commits": 1292,
+    "ageDays": 187,
+    "trackedFiles": 553,
     "featureManualPct": 100,
     "featureBookPct": 96.9,
     "featureExamplePct": 58.6
@@ -15,23 +15,23 @@
   "code": [
     {
       "category": "App code (src)",
-      "files": 249,
-      "lines": 50609
+      "files": 251,
+      "lines": 51421
     },
     {
       "category": "Unit tests",
-      "files": 222,
-      "lines": 33439
+      "files": 225,
+      "lines": 34276
     },
     {
       "category": "Build scripts",
       "files": 13,
-      "lines": 2608
+      "lines": 2616
     },
     {
       "category": "Styles (CSS)",
       "files": 4,
-      "lines": 2781
+      "lines": 2797
     },
     {
       "category": "Docs (Markdown)",
@@ -41,55 +41,55 @@
   ],
   "coverage": {
     "lines": {
-      "pct": 86.32,
-      "covered": 10862,
-      "total": 12583
+      "pct": 86.53,
+      "covered": 11077,
+      "total": 12800
     },
     "statements": {
-      "pct": 84.6,
-      "covered": 12461,
-      "total": 14728
+      "pct": 84.82,
+      "covered": 12728,
+      "total": 15005
     },
     "functions": {
-      "pct": 79.62,
-      "covered": 3161,
-      "total": 3970
+      "pct": 79.78,
+      "covered": 3221,
+      "total": 4037
     },
     "branches": {
-      "pct": 77.59,
-      "covered": 8353,
-      "total": 10765
+      "pct": 77.95,
+      "covered": 8626,
+      "total": 11066
     }
   },
   "tests": {
-    "unit": 2306,
+    "unit": 2372,
     "e2e": 0,
-    "durationMs": 66619,
+    "durationMs": 108028,
     "slowest": [
       {
         "file": "test/flowmindmap.test.tsx",
-        "ms": 17748
+        "ms": 28335
       },
       {
         "file": "test/app-integration.test.tsx",
-        "ms": 15758
+        "ms": 27317
       },
       {
         "file": "test/panels.test.tsx",
-        "ms": 6066
+        "ms": 10325
       },
       {
         "file": "test/toolbar.test.tsx",
-        "ms": 5452
+        "ms": 9775
       },
       {
-        "file": "test/book-build.test.ts",
-        "ms": 3300
+        "file": "test/textbundle.test.ts",
+        "ms": 8176
       }
     ]
   },
   "domain": {
-    "components": 75,
+    "components": 76,
     "hooks": 28,
     "ioModules": 40,
     "canvasThemes": 4,
@@ -103,19 +103,19 @@
     "biggestFiles": [
       {
         "name": "Panels.tsx",
-        "lines": 4517
+        "lines": 4494
       },
       {
         "name": "mindmap/FlowMindMap.tsx",
-        "lines": 3277
+        "lines": 3327
       },
       {
         "name": "App.tsx",
-        "lines": 2953
+        "lines": 2980
       },
       {
         "name": "mindmap/flow/ops.ts",
-        "lines": 1992
+        "lines": 2034
       },
       {
         "name": "components/Toolbar.tsx",
@@ -144,46 +144,41 @@
       },
       {
         "file": "App.tsx",
-        "pct": 46.39
+        "pct": 47.86
       }
     ],
     "churnHotspots": [
+      {
+        "file": "mindmap/FlowMindMap.tsx",
+        "commits": 11
+      },
+      {
+        "file": "i18n/core.ts",
+        "commits": 8
+      },
       {
         "file": "design/editor.css",
         "commits": 8
       },
       {
-        "file": "i18n/core.ts",
-        "commits": 5
-      },
-      {
-        "file": "mindmap/FlowMindMap.tsx",
-        "commits": 5
-      },
-      {
         "file": "App.tsx",
-        "commits": 4
+        "commits": 7
       },
       {
-        "file": "mindmap/flow/messages.ts",
-        "commits": 3
+        "file": "mindmap/contract.ts",
+        "commits": 5
       }
     ],
     "risky": [
       {
         "file": "mindmap/FlowMindMap.tsx",
-        "pct": 66.74,
-        "commits": 5
+        "pct": 66.53,
+        "commits": 11
       },
       {
         "file": "App.tsx",
-        "pct": 46.39,
-        "commits": 4
-      },
-      {
-        "file": "components/Toolbar.tsx",
-        "pct": 60,
-        "commits": 2
+        "pct": 47.86,
+        "commits": 7
       }
     ]
   },
@@ -194,23 +189,23 @@
     "anyCount": 7,
     "tsIgnore": 0,
     "tsExpectError": 0,
-    "biomeIgnore": 50,
+    "biomeIgnore": 52,
     "nonNull": 3
   },
   "bundle": {
-    "jsGzipKb": 550.4,
+    "jsGzipKb": 554.2,
     "cssGzipKb": 10.6,
-    "totalGzipKb": 561,
-    "entryGzipKb": 158.6,
-    "firstLoadGzipKb": 182.9,
-    "budgetKb": 184,
+    "totalGzipKb": 564.8,
+    "entryGzipKb": 160.9,
+    "firstLoadGzipKb": 185.5,
+    "budgetKb": 187,
     "withinBudget": true
   },
   "docs": {
     "bookWords": 26925,
     "chapters": 12,
-    "appLoc": 50609,
-    "docToCodeRatio": 0.53
+    "appLoc": 51421,
+    "docToCodeRatio": 0.52
   },
   "featureCoverage": {
     "total": 256,
@@ -330,35 +325,43 @@
   },
   "git": {
     "born": "2026-06-11T20:30:20+02:00",
-    "ageDays": 186,
-    "commits": 1261,
-    "commits7d": 2,
+    "ageDays": 187,
+    "commits": 1292,
+    "commits7d": 32,
     "authors": [
       {
         "name": "Dann Bleeker Pedersen",
-        "count": 595
+        "count": 601
       },
       {
         "name": "github-actions[bot]",
-        "count": 571
+        "count": 581
       },
       {
         "name": "Claude",
-        "count": 75
+        "count": 78
+      },
+      {
+        "name": "Marc-André Tremblay",
+        "count": 3
+      },
+      {
+        "name": "tarmacx",
+        "count": 2
       },
       {
         "name": "dependabot[bot]",
         "count": 1
       },
       {
-        "name": "tarmacx",
+        "name": "rexduran",
         "count": 1
       }
     ],
     "churn30d": {
-      "added": 1520,
-      "removed": 1414
+      "added": 4031,
+      "removed": 2170
     },
-    "changelogEntries": 470
+    "changelogEntries": 473
   }
 }

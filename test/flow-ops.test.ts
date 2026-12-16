@@ -71,6 +71,7 @@ import {
   setFontFamily,
   setFontScale,
   setFreeform,
+  setGroupMarker,
   setHyperlink,
   setIcons,
   setImage,
@@ -86,7 +87,6 @@ import {
   setNote,
   setNumberStyle,
   setPriority,
-  setPriorityAndIcon,
   setProgress,
   setRollup,
   setRules,
@@ -738,9 +738,9 @@ describe("flow ops — content", () => {
     expect(findNode(setPriority(set, "a", undefined).doc, "a")?.task).toBeUndefined();
   });
 
-  it("setPriorityAndIcon sets priority and swaps the priority marker in one op", () => {
+  it("setPriority sets priority and swaps the priority marker in one op", () => {
     const seeded = setIcons(setDue(base(), "a", "2026-07-01").doc, "a", ["⭐", "3️⃣"]).doc;
-    const r = setPriorityAndIcon(seeded, "a", 1);
+    const r = setPriority(seeded, "a", 1);
     const a = findNode(r.doc, "a");
     expect(a?.task).toEqual({ due: "2026-07-01", priority: 1 }); // other task fields kept
     expect(a?.icons).toEqual(["⭐", "1️⃣"]); // other markers kept, level swapped in place
@@ -748,11 +748,37 @@ describe("flow ops — content", () => {
     expect(findNode(seeded, "a")?.icons).toEqual(["⭐", "3️⃣"]);
     expect(findNode(seeded, "a")?.task?.priority).toBeUndefined();
     // Clearing drops both; a node without a priority marker never gains one.
-    const cleared = findNode(setPriorityAndIcon(r.doc, "a", undefined).doc, "a");
+    const cleared = findNode(setPriority(r.doc, "a", undefined).doc, "a");
     expect(cleared?.task).toEqual({ due: "2026-07-01" });
     expect(cleared?.icons).toEqual(["⭐"]);
-    expect(findNode(setPriorityAndIcon(base(), "a", 2).doc, "a")?.icons).toBeUndefined();
-    expect(setPriorityAndIcon(base(), "missing", 1).doc).toEqual(base());
+    expect(findNode(setPriority(base(), "a", 2).doc, "a")?.icons).toBeUndefined();
+    expect(setPriority(base(), "missing", 1).doc).toEqual(base());
+  });
+
+  it("setGroupMarker treats an empty-string marker as a clear", () => {
+    const seeded = setIcons(base(), "a", ["⭐", "🔴"]).doc;
+    expect(findNode(setGroupMarker(seeded, "a", "status", "").doc, "a")?.icons).toEqual(["⭐"]);
+  });
+
+  it("setGroupMarker sets one marker per group, keeps others, and clears with undefined (#196)", () => {
+    const seeded = setIcons(base(), "a", ["⭐", "🔴", "👍"]).doc;
+    const icons = (d: typeof seeded) => findNode(d, "a")?.icons;
+    // Swapping status keeps the marker's slot and leaves the other categories alone.
+    expect(icons(setGroupMarker(seeded, "a", "status", "🟢").doc)).toEqual(["⭐", "🟢", "👍"]);
+    // Setting a value a topic already has is a no-op (unlike toggleIcon, which would remove it).
+    expect(setGroupMarker(seeded, "a", "status", "🔴").doc).toBe(seeded);
+    // Clearing drops only that group; an empty marker list becomes undefined.
+    expect(icons(setGroupMarker(seeded, "a", "status", undefined).doc)).toEqual(["⭐", "👍"]);
+    expect(
+      findNode(setGroupMarker(setIcons(base(), "a", ["🙂"]).doc, "a", "mood", undefined).doc, "a")
+        ?.icons,
+    ).toBeUndefined();
+    // A first value is appended; a marker from another group, or an unknown id, changes nothing.
+    expect(icons(setGroupMarker(seeded, "a", "mood", "🙁").doc)).toEqual(["⭐", "🔴", "👍", "🙁"]);
+    expect(setGroupMarker(seeded, "a", "mood", "🟢").doc).toBe(seeded);
+    expect(setGroupMarker(seeded, "missing", "status", "🟢").doc).toBe(seeded);
+    // Pure: the input is untouched.
+    expect(icons(seeded)).toEqual(["⭐", "🔴", "👍"]);
   });
 
   it("shiftDates moves every dated task in scope by ±N days, preserving offsets (item 14)", () => {
@@ -1461,6 +1487,13 @@ describe("flow ops — groupBranch + replaceTopics", () => {
     expect(count).toBe(3);
     expect(findNode(doc, "a")?.topic).toBe("X");
     expect(findNode(doc, "a1")?.topic).toBe("X1");
+  });
+
+  it("replaceTopics keeps a literal replacement literal ($& / $$), but regex mode expands $1", () => {
+    expect(findNode(replaceTopics(base(), "B", "[$&]$$").doc, "b")?.topic).toBe("[$&]$$");
+    expect(findNode(replaceTopics(base(), "(B)", "<$1>", { regex: true }).doc, "b")?.topic).toBe(
+      "<B>",
+    );
   });
 
   it("replaceTopics updates the doc title when the root topic changes", () => {

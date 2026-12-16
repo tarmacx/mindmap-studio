@@ -6,12 +6,35 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 ## [Unreleased]
 
 ### Fixed
-
-- Help pages and book downloads resolve under the app's base path on GitHub Pages project sites.
-- Keep the map card actions menu within the viewport so all actions are reachable in the library grid (#190).
-- Show the notes icon after the topic title in the outline so titles at the same depth align.
-- Board → **Group by → Priority** now uses each topic's task priority, falling back to its 1️⃣–9️⃣ marker. Previously it read only the marker, so topics prioritized in the app or imported from MindManager all landed in **None**. Columns read **1 (High)** / **2 (Med)** / **3 (Low)** / **No priority**, plus 4–9 when used. Dragging a card sets the priority and keeps any priority marker in step, in one undoable edit.
-- Board: dragging a multi-tagged topic's card now replaces the tag of the column it was dragged from. Previously it replaced the topic's first tag. Dropping a card back on its own column no longer changes anything (on the schedule board it used to re-date the task).
+- Import: files over 100 MB are refused with a clear "too large" message (also for the library-backup
+  path), and an archive that unpacks past 64 MB says so instead of "not a valid file".
+- Back to Start, closing a tab and switching maps no longer proceed when the library save fails:
+  the map stays open with a hint, so the only copy of the edits isn't replaced. Switching maps
+  used to do nothing silently in that case.
+- Restoring a library backup no longer overwrites a map that is newer in the library; skipped
+  maps are reported, and a skipped (older) copy is never the one that opens.
+- Opening a copy of a `.mmst` (same embedded id, different file) gets its own library entry instead of
+  taking over the original's entry and file link.
+- A file picked through the picker's "All files" (`.opml`, `.xmind`, `.docx`, …) is read by its own
+  importer instead of the `.mmap` one.
+- Mermaid import keeps empty topics as nodes instead of shifting the tree up a level.
+- Security: a relationship `width` from a hand-edited `.mmst` was written unescaped into exported
+  SVG/HTML (stored XSS); it is now coerced to a finite positive number, and the SVG sanitizer also
+  strips SMIL `set` / `animate*`.
+- Security: unzipping caps the total inflated size (64 MB, from declared sizes) so a zip bomb can't
+  freeze the tab; `.textbundle` and `.mmap` go through the same helper.
+- A priority that exists only as a 1️⃣–9️⃣ marker (XMind import) can now be cleared and cycled from the
+  chip, context menu and shortcuts: every priority write keeps the marker in step.
+- A hand-edited file with a wrong-typed note / link / list no longer crashes export or the canvas
+  (`normalizeDoc`); a custom theme missing a colour is ignored instead of throwing.
+- `.xlsx` import keeps `007` / `1.50` as typed, reads Excel's rich-text cells, and no longer drops a
+  topic named "Level 2".
+- A failed IndexedDB autosave now warns before closing the tab; the save badge no longer flips to
+  "saved" while a newer edit is pending.
+- XML exports (docx, pptx, xlsx, OPML, FreeMind, smmx) drop characters illegal in XML 1.0, which made Office report the file corrupt.
+- Command palette finds commands by an emoji in the label; Find & Replace and topic replace treat a plain replacement literally (`$&`, `$$`); MindMup sibling order tolerates non-numeric keys; Mermaid import skips `::icon` / `:::class` lines.
+- Map card node count uses the plural catalogue key; Kanban columns no longer flicker while dragging;
+  the marker bar exposes a "mixed" state.
 
 ### Changed
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
@@ -38,7 +61,24 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
   we call is unchanged, and every importer's tests pass. Supersedes Dependabot #178 and the
   fast-xml-parser part of #177.
 
+### Fixed
+- Keep the map card actions menu within the viewport so all actions are reachable in the library grid (#190).
+- Map cards lift on hover again, like template cards. The lift now moves the card with `top`
+  instead of a transform, so it no longer traps the actions menu inside the card.
+- On phones, the map card actions menu opens as a bottom sheet, like the editor's menus.
+- On touch screens the map card **⋯** button stays visible, since there is no hover to reveal it.
+- Board: dragging a multi-tagged topic's card now replaces the tag of the column it was dragged from. Previously it replaced the topic's first tag. Dropping a card back on its own column no longer changes anything (on the schedule board it used to re-date the task).
+- Board → **Group by → Priority** now uses each topic's task priority, falling back to its 1️⃣–9️⃣ marker. Previously it read only the marker, so topics prioritized in the app or imported from MindManager all landed in **None**. Columns read **1 (High)** / **2 (Med)** / **3 (Low)** / **No priority**, plus 4–9 when used. Dragging a card sets the priority and keeps any priority marker in step, in one undoable edit.
+- XMind export now keeps task priority. XMind stores priority only as a 1️⃣–9️⃣ marker, so a priority set in the app or imported from MindManager was dropped. It's now written as that marker, and when a topic has both, the task priority wins.
+- **Both sides**: adding to a main branch no longer flips existing branches across the root (#184). They now keep the side they're drawn on while you edit; only new branches are balanced, and **Balance map** still redistributes everything.
+- Power Filter and the rules **priority** condition now also match a topic prioritised by a 1️⃣–9️⃣ marker (XMind imports), as the Board does since #194.
+- A conditional-formatting rule's Priority / Status / Mood / Vote marker now replaces the topic's own marker in that group instead of showing two.
+- Show the notes icon after the topic title in the outline so titles at the same depth align.
+- PNG/SVG export keeps a label on one line when the canvas shows it on one line (#187). Previously an estimate a hair too wide could wrap a short title's last letter onto a second line. This includes numbered maps. A label that couldn't fit inside its box still wraps.
+- **Transparent** PNG export (and copy) now leaves out the page background colour and image (#187). Previously it came out identical to the normal PNG.
+
 ### Added
+- **Categories** (#196): Details now leads with one pick-one row each for **Priority**, **Status**, **Mood** and **Vote**, with a ✕ to clear each. Mood is settable in the app for the first time. The rows work for several selected topics at once (a value on only some is dashed and marked "Mixed"), are radio groups for keyboard and screen-reader users, and show High / Med / Low with **More** for 4–9. The selected topic's **⚑** popup button opens the same rows instead of cycling the priority (the chip on the topic still cycles). Priority set this way keeps a 1️⃣–9️⃣ marker in step. Status / Mood / Vote leave the Details marker palette; every other palette is unchanged. Proposed and prototyped by @tarmacx.
 
 - **Full screen.** One tap (the ⛶ in a phone's top bar; **View → Full screen** or ⌘K anywhere)
   hides the rail, both toolbar rows, the tabs and the breadcrumb so the map fills the window, with

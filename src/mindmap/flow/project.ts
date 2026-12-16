@@ -1,3 +1,4 @@
+import { mergeMarkers } from "../../icons";
 import type { MapNode, MindMapDoc } from "../../model/types";
 import { outlineNumbers } from "../../outline";
 import { type ProgressInfo, progressMap } from "../../progress";
@@ -63,6 +64,42 @@ function assignSides(children: MapNode[]): ("left" | "right")[] {
     else left += sizes[i];
   }
   return result;
+}
+
+/** The side each main branch was last drawn on, by node id: the canvas's memory between renders. */
+export type SideHint = ReadonlyMap<string, "left" | "right">;
+
+/** Render-only: pin each unpinned main branch to the side it was last drawn on, so an edit that changes
+ *  subtree weights doesn't flip existing branches across the root (#184). assignSides counts these like
+ *  any pinned branch, so only branches with no hint (new ones) are balanced. Never written to the model:
+ *  `side` stays the user's explicit pin, and "Balance map" clears the hint to rebalance. Pure; returns
+ *  `doc` itself when nothing changes. */
+export function withSideHint(doc: MindMapDoc, hint: SideHint): MindMapDoc {
+  if (hint.size === 0) return doc;
+  let changed = false;
+  const children = doc.root.children.map((c) => {
+    const side = c.side ? undefined : hint.get(c.id);
+    if (!side) return c;
+    changed = true;
+    return { ...c, side };
+  });
+  return changed ? { ...doc, root: { ...doc.root, children } } : doc;
+}
+
+/** The next SideHint after a render: `prev`, updated with the side each of `doc`'s main branches was
+ *  drawn on. Entries for branches not drawn this time (collapsed root, a drilled-in view) are kept. */
+export function recordSides(
+  prev: SideHint,
+  doc: MindMapDoc,
+  nodes: readonly TopicNode[],
+): Map<string, "left" | "right"> {
+  const next = new Map(prev);
+  const drawn = new Map(nodes.map((n) => [n.id, n.data.side]));
+  for (const c of doc.root.children) {
+    const side = drawn.get(c.id);
+    if (side) next.set(c.id, side);
+  }
+  return next;
 }
 
 /** Org-chart layouts (vertical hierarchy) draw right-angle elbow connectors, not the organic taper. */
@@ -133,10 +170,10 @@ export function project(
     // inherited auto-palette colour. `||` (not `??`): an imported/hand-edited "" branchColor must fall
     // back, not pass through as an empty stroke (setBranchColor already normalises "" → undefined).
     const nodeColor = node.branchColor || actions.branchColor || color;
-    // Rule markers are unioned onto the node's own (deduped, node's first), so manual + auto coexist.
-    const icons = actions.icons.length
-      ? [...(node.icons ?? []), ...actions.icons.filter((ic) => !node.icons?.includes(ic))]
-      : node.icons;
+    // Rule markers are unioned onto the node's own (deduped, node's first), so manual + auto coexist,
+    // except that a rule's Priority / Status / Mood / Vote marker replaces the node's own one in that
+    // group: a topic still shows at most one per group, as its pickers promise.
+    const icons = actions.icons.length ? mergeMarkers(node.icons ?? [], actions.icons) : node.icons;
     // This node's children are governed by its own layout override, else the layout that placed it.
     // A subtree that grows LEFT (the two-sided map's left half, or an all-left layout) wants its
     // collapse toggle on the left (leaf-facing) edge — MindManager-style.
