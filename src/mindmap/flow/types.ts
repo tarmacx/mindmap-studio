@@ -18,6 +18,8 @@ export type TopicData = {
   image?: MapImage;
   icons?: string[];
   tags?: string[];
+  /** The map's tag → badge colour lookup (tagColorMap); a tag missing from it shows a neutral badge. */
+  tagColors?: Record<string, string>;
   /** Roll-up source map id — when set, this node mirrors another map (shows a ⤵ badge). */
   rollup?: string;
   /** The bound source map's title, resolved from the library at projection time, so the badge can

@@ -21,6 +21,7 @@ import type {
   TaskInfo,
 } from "../../model/types";
 import { withPriorityIcon } from "../../priority";
+import { renameTagColor, setTagColor as tagColorPatch } from "../../tagColors";
 import { addDaysISO } from "../../taskDate";
 import type { SelectionFields } from "../contract";
 import { walkTree } from "./nodeWalk";
@@ -970,7 +971,8 @@ export function setGroupMarker(
 
 /** Rename a tag everywhere it appears (central tree + floating topics). Renaming to a name a node
  *  ALREADY carries merges the two (deduped) — that's how the tag manager merges tags. A blank target
- *  or a rename-to-self is a no-op; the same doc is returned when nothing carried the tag. */
+ *  or a rename-to-self is a no-op; the same doc is returned when nothing carried the tag. The tag's
+ *  colour and tint follow it (a merge keeps the target's colour when it has one). */
 export function renameTag(doc: MindMapDoc, from: string, to: string): OpResult {
   const next = to.trim();
   if (!next || next === from) return { doc };
@@ -988,10 +990,13 @@ export function renameTag(doc: MindMapDoc, from: string, to: string): OpResult {
   };
   walk(copy.root);
   for (const f of copy.floatingTopics ?? []) walk(f);
-  return { doc: changed ? copy : doc };
+  if (!changed) return { doc };
+  applyTagColorPatch(copy, renameTagColor(copy, from, next));
+  return { doc: copy };
 }
 
-/** Remove a tag from every node in the map (central tree + floating topics). Same doc if unused. */
+/** Remove a tag from every node in the map (central tree + floating topics), with its colour and
+ *  tint. Same doc if unused. */
 export function deleteTag(doc: MindMapDoc, tag: string): OpResult {
   const copy = structuredClone(doc);
   let changed = false;
@@ -1006,7 +1011,35 @@ export function deleteTag(doc: MindMapDoc, tag: string): OpResult {
   };
   walk(copy.root);
   for (const f of copy.floatingTopics ?? []) walk(f);
-  return { doc: changed ? copy : doc };
+  if (!changed) return { doc };
+  applyTagColorPatch(copy, tagColorPatch(copy, tag, undefined, false));
+  return { doc: copy };
+}
+
+/** Write a tag-colour patch (badge colours + tint rules) into a doc copy, in place. */
+function applyTagColorPatch(
+  doc: MindMapDoc,
+  patch: { tagColors: Record<string, string> | undefined; rules: ConditionalRule[] | undefined },
+): void {
+  if (patch.tagColors) doc.meta = { ...doc.meta, tagColors: patch.tagColors };
+  else if (doc.meta?.tagColors) {
+    const { tagColors: _drop, ...rest } = doc.meta;
+    doc.meta = rest;
+  }
+  doc.rules = patch.rules;
+}
+
+/** Set (or clear, with undefined) a tag's badge colour and whether the topics carrying it are tinted
+ *  with that colour. One doc change, so colour and tint undo together. */
+export function setTagColor(
+  doc: MindMapDoc,
+  tag: string,
+  color: string | undefined,
+  tint: boolean,
+): OpResult {
+  const next = structuredClone(doc);
+  applyTagColorPatch(next, tagColorPatch(next, tag, color, tint));
+  return { doc: next };
 }
 
 /** Merge a patch into a node's TaskInfo; a key set to undefined/"" is dropped, and the whole `task`

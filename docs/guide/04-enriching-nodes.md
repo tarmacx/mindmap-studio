@@ -50,8 +50,10 @@ themselves; the vocabulary stays yours.
 
 Tags get housekeeping to match. The tag field **autocompletes** from every tag already in the
 map, and the **Markers &amp; tags** index panel can **rename** a tag everywhere, **merge** two by
-renaming one onto the other, **delete** one from every topic, or give it a **colour** that tints
-every topic carrying it -- a view-only wash that a node's own styling still overrides. Fastest of
+renaming one onto the other, **delete** one from every topic, or give it a **colour**: its badge
+on every topic turns that colour, picked from ten presets that keep the text readable (or any
+custom colour). Tinting the topics themselves is a separate switch, **Also tint topics with this
+tag** -- a light, view-only wash that a node's own styling still overrides. Fastest of
 all, don't visit a panel at all: type **#** while editing a topic and the tag picker pops up
 mid-keystroke -- pick an existing tag or mint a new one, and keep typing.
 

@@ -239,8 +239,11 @@ arrow instead shows a connector editor (see [Relationships](#relationships-bound
   [marker & tag index](#marker--tag-index), and the [Power Filter](#power-filter). Map-wide tag
   housekeeping lives in the **Markers & tags** panel: each tag row has a **✎ rename** (type an
   *existing* tag's name to **merge** the two), a **✕ delete** (removes the tag from every topic),
-  and a **colour swatch** that **tints every topic carrying that tag** (⊘ clears the tint — it's a
-  view-only wash, so a topic's own fill still wins).
+  and a **colour swatch**. Click it to give the tag a **badge colour**: one of ten presets (all keep
+  the badge text readable), **Custom…**, or **None** (a grey badge). Tags show as solid coloured
+  badges on every topic. **Also tint topics with this tag** additionally washes those topics in a
+  light version of the colour (view-only, so a topic's own fill still wins). Renaming or deleting a
+  tag carries or removes its colour too.
 - **Progress** — set a task's completion with the **0 / 25 / 50 / 75 / 100** buttons (✕ clears it,
   so it stops being a task — the pie disappears). Hovering a topic also reveals a small **checkbox
   on its left edge** that cycles **not-a-task → to-do (0%) → done (100%) → not-a-task** — the

@@ -193,6 +193,7 @@ import {
   setStart,
   setSummaryColor,
   setSummaryLabel,
+  setTagColor,
   setTags,
   setTopic,
   setTopicRich,
@@ -2149,6 +2150,7 @@ function FlowInner({
         if (selectedEdgeIdRef.current) fireSelectEdge(selectedEdgeIdRef.current);
       },
       setRules: (rules) => apply(setRules(docRef.current, rules)),
+      setTagColor: (tag, color, tint) => apply(setTagColor(docRef.current, tag, color, tint)),
       setSlides: (slides) => apply(setSlides(docRef.current, slides)),
       setSelectedTags: (tags) => withSelected((id) => apply(setTags(docRef.current, id, tags))),
       setNodeTags: (id, tags) => {

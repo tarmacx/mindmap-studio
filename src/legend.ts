@@ -2,6 +2,7 @@ import { markerName } from "./icons";
 import type { MindMapDoc } from "./model/types";
 import { markerTagIndex } from "./outline";
 import { describeRule } from "./rules";
+import { tagColorMap } from "./tagColors";
 
 // The map's legend — every marker, tag, and conditional-format rule actually in use, each with a
 // readable meaning. Pure + deterministic; the on-canvas legend overlay and the SVG export both render
@@ -13,7 +14,7 @@ export interface LegendEntry {
   icon?: string;
   /** The label shown beside the swatch. */
   label: string;
-  /** A swatch colour (rule rows: the rule's fill/border colour). */
+  /** A swatch colour (rule rows: the rule's fill/border colour; tag rows: the tag's colour, if any). */
   color?: string;
 }
 
@@ -30,7 +31,8 @@ export function buildLegend(doc: MindMapDoc): LegendEntry[] {
   const entries: LegendEntry[] = [];
   for (const m of markers)
     entries.push({ kind: "marker", icon: m.key, label: markerName(m.key) ?? m.key });
-  for (const t of tags) entries.push({ kind: "tag", label: t.key });
+  const tagColors = tagColorMap(doc);
+  for (const t of tags) entries.push({ kind: "tag", label: t.key, color: tagColors[t.key] });
   for (const r of doc.rules ?? [])
     entries.push({
       kind: "rule",

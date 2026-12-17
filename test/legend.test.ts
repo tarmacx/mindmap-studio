@@ -35,6 +35,13 @@ describe("buildLegend", () => {
     expect(rules[1]).toMatchObject({ color: "#b42318" }); // colour pulled from the border shorthand
   });
 
+  it("tag rows carry the tag's badge colour, and none when the tag has no colour", () => {
+    const entries = buildLegend({ ...doc, meta: { tagColors: { q3: "#1d4ed8" } } });
+    const tag = (label: string) => entries.find((e) => e.kind === "tag" && e.label === label);
+    expect(tag("q3")?.color).toBe("#1d4ed8");
+    expect(tag("risk")?.color).toBeUndefined();
+  });
+
   it("is empty for a map with no markers / tags / rules", () => {
     expect(
       buildLegend({

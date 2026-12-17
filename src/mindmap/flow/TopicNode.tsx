@@ -33,6 +33,7 @@ import {
 } from "../../wrapWidth";
 import { MARKER_DND_TYPE } from "../contract";
 import "./messages"; // registers the canvas catalogue into this (lazy) chunk
+import { tagBadgeStyle } from "../../tagBadge";
 import { useEditing } from "./editing";
 import { handleEditorKeyDown } from "./editorKeys";
 import { EXPORT_NUMBER_ATTR, EXPORT_TOPIC_ATTR } from "./exportMeasure";
@@ -182,14 +183,6 @@ const HANDLE: CSSProperties = {
   minHeight: 0,
   border: "none",
   background: "transparent",
-};
-
-const chipStyle: CSSProperties = {
-  fontSize: 11,
-  padding: "0 6px",
-  borderRadius: 6,
-  background: "rgba(0,0,0,0.06)",
-  color: "inherit",
 };
 
 // Text colours offered by the inline rich-text mini-toolbar (red / green / blue / amber / ink).
@@ -348,6 +341,7 @@ function TopicNodeImpl({ id, data, selected }: NodeProps<TopicNodeT>) {
     number,
     icons,
     tags,
+    tagColors,
     style: ownStyle,
     condStyle,
     image,
@@ -1295,7 +1289,7 @@ function TopicNodeImpl({ id, data, selected }: NodeProps<TopicNodeT>) {
         {tags?.length ? (
           <div style={{ marginTop: 4, display: "flex", gap: 4, flexWrap: "wrap" }}>
             {tags.map((t) => (
-              <span key={t} style={chipStyle}>
+              <span key={t} className="mm-tag-badge" style={tagBadgeStyle(tagColors?.[t])}>
                 {t}
               </span>
             ))}
