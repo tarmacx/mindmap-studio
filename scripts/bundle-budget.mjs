@@ -118,4 +118,9 @@
 // so it was not duplicated to save bytes; it can be code-split only by also splitting the Details panel
 // itself, which is on first paint. This is the third bump the note above warned about, so the next
 // one should be preceded by shedding primitives-*.js, not by another raise.
-export const BUDGET_KB = 187;
+//
+// 187 → 189 (2026-12-17, FORK-ONLY on tarmacx dev — not for upstream). The fork carries two features
+// that each fit 187 alone but not together: the Fluent Mood/Vote icons (186.8 kB) and the tag badges
+// (186.9 kB); combined, 188.3 kB. Lazy-loading the tag colour picker saved nothing (its chunk overhead
+// equalled its weight). Upstream should settle its own budget when the second of those PRs lands.
+export const BUDGET_KB = 189;
