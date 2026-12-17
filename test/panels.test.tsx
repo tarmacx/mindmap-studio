@@ -1106,7 +1106,7 @@ describe("MarkerTagIndex (interaction)", () => {
     expect(onDeleteTag).toHaveBeenCalledWith("risk");
   });
 
-  it("maps a tag to a colour via the swatch (and shows ⊘ to clear an existing colour)", async () => {
+  it("the swatch opens a picker: a preset, a custom colour, None, and the tint switch", async () => {
     const onSetTagColor = vi.fn();
     render(
       <MarkerTagIndex
@@ -1114,21 +1114,29 @@ describe("MarkerTagIndex (interaction)", () => {
         onPick={noop}
         onRenameTag={noop}
         onDeleteTag={noop}
-        tagColorOf={(t) => (t === "risk" ? "#ff0000" : undefined)}
+        tagColorOf={(t) => (t === "risk" ? "#b91c1c" : undefined)}
+        tagTintOf={() => false}
         onSetTagColor={onSetTagColor}
       />,
     );
-    // The swatch reflects the current colour and pushes a new pick.
-    const swatch = screen.getByLabelText("Colour for tag risk") as HTMLInputElement;
-    expect(swatch.value).toBe("#ff0000");
-    fireEvent.input(swatch, { target: { value: "#00ff00" } });
-    expect(onSetTagColor).toHaveBeenCalledWith("risk", "#00ff00");
-    // A coloured tag offers the ⊘ clear button → clears to undefined.
+    expect(screen.queryByRole("radiogroup")).toBeNull(); // closed until the swatch is clicked
+    await userEvent.click(screen.getByRole("button", { name: "Colour for tag risk" }));
+    // The current colour is the checked preset; picking another keeps the tint setting.
+    expect(screen.getByRole("radio", { name: "Red" }).getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(screen.getByRole("radio", { name: "Blue" }));
+    expect(onSetTagColor).toHaveBeenLastCalledWith("risk", "#1d4ed8", false);
+    fireEvent.input(screen.getByLabelText("Custom colour for tag risk"), {
+      target: { value: "#00ff00" },
+    });
+    expect(onSetTagColor).toHaveBeenLastCalledWith("risk", "#00ff00", false);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Also tint topics with this tag" }));
+    expect(onSetTagColor).toHaveBeenLastCalledWith("risk", "#b91c1c", true);
+    // None clears the colour (and with it the tint).
     await userEvent.click(screen.getByRole("button", { name: "Clear colour for tag risk" }));
-    expect(onSetTagColor).toHaveBeenCalledWith("risk", undefined);
+    expect(onSetTagColor).toHaveBeenLastCalledWith("risk", undefined, false);
   });
 
-  it("hides the ⊘ clear button for a tag with no colour yet", () => {
+  it("a tag with no colour can't be cleared or tinted yet", async () => {
     render(
       <MarkerTagIndex
         root={sampleRoot()}
@@ -1136,11 +1144,15 @@ describe("MarkerTagIndex (interaction)", () => {
         onRenameTag={noop}
         onDeleteTag={noop}
         tagColorOf={() => undefined}
+        tagTintOf={() => false}
         onSetTagColor={noop}
       />,
     );
-    expect(screen.getByLabelText("Colour for tag risk")).toBeTruthy(); // swatch present
-    expect(screen.queryByRole("button", { name: "Clear colour for tag risk" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Colour for tag risk" }));
+    const none = screen.getByRole("button", { name: "Clear colour for tag risk" });
+    expect((none as HTMLButtonElement).disabled).toBe(true);
+    const tint = screen.getByRole("checkbox", { name: "Also tint topics with this tag" });
+    expect((tint as HTMLInputElement).disabled).toBe(true);
   });
 });
 

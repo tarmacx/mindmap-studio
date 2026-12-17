@@ -238,6 +238,9 @@ export interface MindMapHandle {
   setLegend: (on: boolean) => void;
   /** Replace the map's conditional-formatting rules (empty array clears them). */
   setRules: (rules: ConditionalRule[]) => void;
+  /** Set (or clear, with undefined) a tag's badge colour, and whether topics carrying the tag are
+   *  tinted with it. One undo step. */
+  setTagColor: (tag: string, color: string | undefined, tint: boolean) => void;
   /** Replace the custom presentation deck (`meta.slides`); empty array clears it back to the auto deck. */
   setSlides: (slides: SlideRef[]) => void;
   /** Replace the tags on the selected node (empty array clears); false if nothing is selected. */

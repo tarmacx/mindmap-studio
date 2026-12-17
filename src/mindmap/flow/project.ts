@@ -3,6 +3,7 @@ import type { MapNode, MindMapDoc } from "../../model/types";
 import { outlineNumbers } from "../../outline";
 import { type ProgressInfo, progressMap } from "../../progress";
 import { conditionalActions, conditionalStyle, relationshipTypeIndex } from "../../rules";
+import { tagColorMap } from "../../tagColors";
 import type { LayoutKind } from "../contract";
 import { CROSSLINK_COLOR, fontScaleFactor } from "./style";
 import type { FlowEdge, TopicNode } from "./types";
@@ -128,6 +129,9 @@ export function project(
   const progress = new Map<string, ProgressInfo>(progressMap(doc.root));
   for (const f of doc.floatingTopics ?? []) for (const [k, v] of progressMap(f)) progress.set(k, v);
   // Conditional formatting: a view-only style layered *under* each node's own style.
+  // Tag → badge colour, shared by every topic's tag badges (a tag's opt-in topic tint is an ordinary
+  // conditional rule, handled with the other rules below).
+  const tagColors = tagColorMap(doc);
   const rules = doc.rules ?? [];
   // Per-node relationship-type sets, so a "relationshipType" rule can match endpoints — whether it's
   // a rule's primary condition or one of its AND-ed `also` clauses. Built once (the whole map's links)
@@ -192,6 +196,7 @@ export function project(
         image: node.image,
         icons,
         tags: node.tags,
+        tagColors,
         rollup: node.rollup,
         // The bound source map's title (resolved from the library) so the node's ⤵ badge can name it
         // (I11); undefined when the source map isn't in the local library.

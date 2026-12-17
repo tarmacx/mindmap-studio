@@ -1134,7 +1134,7 @@
     },
     {
       "id": "tag-colour",
-      "name": "Tag → colour mapping (swatch per tag tints matching topics)",
+      "name": "Tag colours (coloured tag badges; opt-in tint of matching topics)",
       "area": "styling",
       "since": "2026-06-22",
       "manual": true,

@@ -146,7 +146,7 @@ import {
   settingsKeysIn,
 } from "./store/settingsFile";
 import { useTabPresence } from "./store/tabCoordination";
-import { setTagColor, tagColor } from "./tagColors";
+import { tagColor, tagTint } from "./tagColors";
 import { todayISO } from "./taskDate";
 import { buildTemplate } from "./templates";
 import { controlStyle, inputStyle, timeAgo } from "./ui";
@@ -2058,9 +2058,10 @@ export function App() {
                       onPick={(id) => mapRef.current?.focusNode(id)}
                       onRenameTag={(from, to) => mapRef.current?.renameTag(from, to)}
                       onDeleteTag={(t) => mapRef.current?.deleteTag(t)}
-                      tagColorOf={(t) => tagColor(liveDoc.rules, t)}
-                      onSetTagColor={(t, color) =>
-                        mapRef.current?.setRules(setTagColor(liveDoc.rules, t, color))
+                      tagColorOf={(t) => tagColor(liveDoc, t)}
+                      tagTintOf={(t) => tagTint(liveDoc, t)}
+                      onSetTagColor={(t, color, tint) =>
+                        mapRef.current?.setTagColor(t, color, tint)
                       }
                       onFilterBy={(kind, key) => {
                         // Quick Filter (item 12): add this marker/tag to the Power Filter and open it,

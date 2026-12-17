@@ -393,6 +393,10 @@ export interface MindMapDoc {
     /** Show the map legend (markers / tags / conditional rules in use) on the canvas + in exports.
      *  Off by default. Lossless in .json, ignored by flat exporters. */
     legend?: boolean;
+    /** Per-tag badge colour (tag name → CSS colour), picked in the tag manager. A tag without an
+     *  entry shows a neutral badge. Tinting the topics that carry a tag is separate: a `tag-color:`
+     *  conditional rule (see tagColors.ts). Additive + lossless in .json, ignored by flat exporters. */
+    tagColors?: Record<string, string>;
     /** Bookmarked perspectives on this map (viewport + drill target + filter). Stored on the doc
      *  rather than in localStorage so they travel with a `.json`/`.mmst` export and across machines;
      *  a view references this map's own topic ids, so it belongs to the document. Migrated once from

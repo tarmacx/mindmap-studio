@@ -93,6 +93,7 @@ import {
   setStart,
   setSummaryColor,
   setSummaryLabel,
+  setTagColor,
   setTags,
   setTopic,
   setTopicRich,
@@ -413,6 +414,37 @@ describe("flow ops — content", () => {
     expect(findNode(out, "a")?.tags).toEqual(["y"]);
     expect(findNode(out, "b")?.tags).toBeUndefined(); // emptied → dropped
     expect(deleteTag(d, "missing").doc).toBe(d);
+  });
+
+  it("setTagColor stores a badge colour and an opt-in tint in one change; rename/delete carry them", () => {
+    const d: MindMapDoc = {
+      schemaVersion: 1,
+      id: "t",
+      title: "R",
+      root: {
+        id: "r",
+        topic: "R",
+        children: [{ id: "a", topic: "A", tags: ["old"], children: [] }],
+      },
+    };
+    const colored = setTagColor(d, "old", "#1d4ed8", false).doc;
+    expect(colored.meta?.tagColors).toEqual({ old: "#1d4ed8" });
+    expect(colored.rules).toBeUndefined();
+    expect(d.meta).toBeUndefined(); // pure
+    const tinted = setTagColor(colored, "old", "#1d4ed8", true).doc;
+    expect(tinted.rules?.map((r) => r.id)).toEqual(["tag-color:old"]);
+    // rename carries colour + tint to the new name
+    const renamed = renameTag(tinted, "old", "fresh").doc;
+    expect(renamed.meta?.tagColors).toEqual({ fresh: "#1d4ed8" });
+    expect(renamed.rules?.map((r) => r.id)).toEqual(["tag-color:fresh"]);
+    // delete drops both, leaving no empty tagColors behind
+    const gone = deleteTag(renamed, "fresh").doc;
+    expect(gone.meta?.tagColors).toBeUndefined();
+    expect(gone.rules).toBeUndefined();
+    // clearing the colour also drops the tint
+    const cleared = setTagColor(tinted, "old", undefined, true).doc;
+    expect(cleared.meta?.tagColors).toBeUndefined();
+    expect(cleared.rules).toBeUndefined();
   });
 
   it("toggleCollapse flips a parent and is a no-op for a leaf", () => {

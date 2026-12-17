@@ -6,6 +6,8 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
 ## [Unreleased]
 
 ### Fixed
+- Renaming a tag keeps its colour (merging onto a coloured tag keeps that tag's colour), and
+  deleting a tag removes its colour. A rename used to leave the colour on the old name.
 - Import: files over 100 MB are refused with a clear "too large" message (also for the library-backup
   path), and an archive that unpacks past 64 MB says so instead of "not a valid file".
 - Back to Start, closing a tab and switching maps no longer proceed when the library save fails:
@@ -37,6 +39,12 @@ phase-based. Open work lives in `NEXT_STEPS.md`, not here.
   the marker bar exposes a "mixed" state.
 
 ### Changed
+- Tags on topics are solid coloured badges. A tag's colour (Markers & tags → its swatch) now colours
+  its badges instead of tinting its topics. Pick from ten presets where the badge text passes WCAG
+  AA, or a custom colour; tags without a colour stay grey. Tinting topics is a separate per-tag
+  switch, **Also tint topics with this tag**, and gives a light tint so the badge stays visible.
+  Maps with existing tag colours keep their tint. Colours are stored in the new optional
+  `meta.tagColors`. The legend shows each tag's colour.
 - Security: `fast-xml-parser` range raised to `^5.12.1` (GHSA-7cfw-w2rf-f3jc, moderate) and
   `minimatch` overridden to `^11.0.10` in `pnpm-workspace.yaml` (GHSA-3924-r96c-gp9w, low, via
   vite-plugin-pwa > workbox-build > glob). `pnpm audit` is clean. Drop the minimatch override once

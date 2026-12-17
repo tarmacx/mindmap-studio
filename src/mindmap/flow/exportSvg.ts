@@ -3,6 +3,7 @@ import { buildLegend } from "../../legend";
 import type { MapNode, MindMapDoc } from "../../model/types";
 import { priorityColor, priorityLabel } from "../../priority";
 import { checkPath, piePath } from "../../progress";
+import { TAG_NEUTRAL_BG } from "../../tagBadge";
 import { formatDateShort, isOverdue, taskInfoLine } from "../../taskDate";
 import type { LayoutKind } from "../contract";
 import { arrowHeadPath } from "./arrowhead";
@@ -812,7 +813,7 @@ function emitLegend(doc: MindMapDoc, vbX: number, vbY: number): string {
         `<text x="${r2(x + 9)}" y="${r2(ry + 10)}" font-family="sans-serif" font-size="11">${esc(e.icon)}</text>`,
       );
     } else {
-      const fill = e.color ?? "#1b8a5e";
+      const fill = e.color ?? (e.kind === "tag" ? TAG_NEUTRAL_BG : "#1b8a5e");
       const rx = e.kind === "tag" ? 5 : 2;
       out.push(
         `<rect x="${r2(x + 9)}" y="${r2(ry)}" width="11" height="11" rx="${rx}" fill="${esc(fill)}"/>`,

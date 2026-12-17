@@ -13,6 +13,7 @@ import { ProgressPie } from "./ProgressPie";
 import { type AgendaItem, agendaBuckets, agendaIsEmpty } from "./agenda";
 import { CategoryPicker } from "./components/CategoryPicker";
 import { InspectorResizer } from "./components/InspectorResizer";
+import { TagColorPicker } from "./components/TagColorPicker";
 import { editorPrompt } from "./components/editorDialogs";
 import {
   Button,
@@ -94,6 +95,7 @@ import {
   stickerDataUrl,
 } from "./stickers";
 import { MAX_VERSIONS, type VersionMeta } from "./store/mapStore";
+import { tagBadgeStyle } from "./tagBadge";
 import { formatDateShort, parseNaturalDate, todayISO } from "./taskDate";
 import { controlStyle, inputStyle, timeAgo } from "./ui";
 import {
@@ -1157,6 +1159,7 @@ export function MarkerTagIndex({
   onRenameTag,
   onDeleteTag,
   tagColorOf,
+  tagTintOf,
   onSetTagColor,
   onFilterBy,
 }: {
@@ -1171,15 +1174,19 @@ export function MarkerTagIndex({
   onRenameTag?: (from: string, to: string) => void;
   /** Tag manager: delete a tag from every node. */
   onDeleteTag?: (tag: string) => void;
-  /** The colour currently mapped to a tag (undefined = none). */
+  /** A tag's badge colour (undefined = none: a neutral badge). */
   tagColorOf?: (tag: string) => string | undefined;
-  /** Tag manager: map a tag to a colour ("" / undefined clears it). Tints every topic carrying it. */
-  onSetTagColor?: (tag: string, color: string | undefined) => void;
+  /** Whether topics carrying a tag are tinted with its colour. */
+  tagTintOf?: (tag: string) => boolean;
+  /** Tag manager: set a tag's colour (undefined clears it) and whether it tints its topics. */
+  onSetTagColor?: (tag: string, color: string | undefined, tint: boolean) => void;
 }) {
   const { markers, tags } = markerTagIndex(root, floatingTopics);
   const manageTags = !!(onRenameTag && onDeleteTag);
   const [editTag, setEditTag] = useState<string | null>(null);
   const [tagDraft, setTagDraft] = useState("");
+  // Which tag's colour picker is open (one at a time).
+  const [colorTag, setColorTag] = useState<string | null>(null);
 
   const jump = (hit: IndexHit, key: string) => (
     <button
@@ -1232,7 +1239,11 @@ export function MarkerTagIndex({
                 }}
               >
                 <span style={{ flex: 1 }}>
-                  {key}{" "}
+                  {kind === "tag" ? (
+                    <span style={tagBadgeStyle(tagColorOf?.(key))}>{key}</span>
+                  ) : (
+                    key
+                  )}{" "}
                   <span style={{ color: colors.faint, fontWeight: fontWeight.normal }}>
                     ({hits.length})
                   </span>
@@ -1255,33 +1266,24 @@ export function MarkerTagIndex({
                 {manage ? (
                   <>
                     {onSetTagColor ? (
-                      <input
-                        type="color"
-                        value={tagColorOf?.(key) ?? "#3b82f6"}
-                        onChange={(e) => onSetTagColor(key, e.target.value)}
+                      <button
+                        type="button"
+                        onClick={() => setColorTag(colorTag === key ? null : key)}
+                        aria-expanded={colorTag === key}
                         title={t("panel.tagColourTitle", { tag: key })}
                         aria-label={t("panel.tagColourLabel", { tag: key })}
                         style={{
                           width: 18,
                           height: 18,
                           padding: 0,
-                          border: `1px solid ${colors.border}`,
+                          border: tagColorOf?.(key)
+                            ? `1px solid ${colors.border}`
+                            : `1px dashed ${colors.faint}`,
                           borderRadius: 4,
-                          background: "none",
+                          background: tagColorOf?.(key) ?? "transparent",
                           cursor: "pointer",
                         }}
                       />
-                    ) : null}
-                    {onSetTagColor && tagColorOf?.(key) ? (
-                      <button
-                        type="button"
-                        onClick={() => onSetTagColor(key, undefined)}
-                        title={t("panel.clearTagColourTitle", { tag: key })}
-                        aria-label={t("panel.clearTagColourLabel", { tag: key })}
-                        style={{ ...styleBtn, fontSize: 11, padding: "1px 5px" }}
-                      >
-                        ⊘
-                      </button>
                     ) : null}
                     <button
                       type="button"
@@ -1308,6 +1310,14 @@ export function MarkerTagIndex({
                 ) : null}
               </div>
             )}
+            {manage && onSetTagColor && colorTag === key ? (
+              <TagColorPicker
+                tag={key}
+                color={tagColorOf?.(key)}
+                tint={tagTintOf?.(key) ?? false}
+                onChange={(color, tint) => onSetTagColor(key, color, tint)}
+              />
+            ) : null}
             {hits.map((hit) => jump(hit, key))}
           </div>
         ))}

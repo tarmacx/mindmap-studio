@@ -8,6 +8,7 @@ import { colors } from "../../design/tokens";
 import { markerImage } from "../../icons";
 import { buildLegend } from "../../legend";
 import type { MindMapDoc } from "../../model/types";
+import { TAG_NEUTRAL_BG } from "../../tagBadge";
 import { affordanceScale } from "./nodeChrome";
 import { findAnyNode } from "./ops";
 import type { TopicNode } from "./types";
@@ -344,7 +345,7 @@ export function LegendPanel({ doc }: { doc: MindMapDoc }) {
                   width: 11,
                   height: 11,
                   borderRadius: e.kind === "tag" ? 6 : 2,
-                  background: e.color ?? colors.accent,
+                  background: e.color ?? (e.kind === "tag" ? TAG_NEUTRAL_BG : colors.accent),
                   flexShrink: 0,
                 }}
               />
